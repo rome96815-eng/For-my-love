@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Taimoor — Birthday Surprise by Madina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #fff0f6; --bg-mid: #ffd6e7; --bg-bot: #fbc2d9;
+      --card-bg: rgba(255, 250, 252, 0.92); --card-border: rgba(244, 114, 182, 0.35);
+      --rose: #db2777; --pink: #f472b6; --soft-pink: #f9a8d4; --cream: #fff8fb;
+      --paper: #fff7fb; --paper-ink: #4a1936; --text-main: #4a1936; --text-muted: #833863;
+      --shadow-glow: 0 18px 42px rgba(244, 114, 182, 0.22);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.88), transparent 48%),
+        radial-gradient(circle at 85% 80%, rgba(249, 168, 212, 0.38), transparent 46%),
+        linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+      color: var(--text-main); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow-x: hidden;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; background: url("bg_aesthetic.jpg") center / cover no-repeat;
+      opacity: 0.16; pointer-events: none; z-index: 0;
+    }
+    .hearts-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+    .floating-heart {
+      position: absolute; bottom: -60px; color: #f472b6; opacity: 0.42;
+      filter: drop-shadow(0 4px 10px rgba(244, 114, 182, 0.28)); animation: floatUp linear infinite; user-select: none;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) translateX(0) scale(0.9) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.55; }
+      50% { transform: translateY(-54vh) translateX(16px) scale(1.06) rotate(10deg); }
+      100% { transform: translateY(-115vh) translateX(-16px) scale(0.95) rotate(-10deg); opacity: 0; }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+    .app-shell {
+      position: relative; z-index: 2; width: 100%; max-width: 460px; min-height: 100dvh;
+      margin: 0 auto; padding: 14px 14px 24px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .lock-screen {
+      position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+      padding: 20px; background: radial-gradient(circle at 30% 20%, #ffffff 0%, #ffe4f1 48%, #f9a8d4 100%);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .lock-screen.hidden { opacity: 0; transform: scale(1.04); pointer-events: none; }
+    .lock-card {
+      width: 100%; max-width: 390px; background: rgba(255, 252, 254, 0.94); border: 1.5px solid rgba(244, 114, 182, 0.42);
+      border-radius: 30px; padding: 30px 22px; text-align: center; backdrop-filter: blur(14px); box-shadow: var(--shadow-glow);
+    }
+    .lock-badge {
+      display: inline-flex; padding: 6px 14px; border-radius: 999px; background: rgba(244, 114, 182, 0.18);
+      border: 1px solid rgba(219, 39, 119, 0.25); color: var(--rose); font-size: 12px; font-weight: 700; margin-bottom: 14px;
+    }
+    .lock-title { font-family: 'Cormorant Garamond', serif; font-size: 36px; color: var(--text-main); margin-bottom: 8px; }
+    .lock-sub { font-size: 13.5px; color: var(--text-muted); margin-bottom: 18px; line-height: 1.5; }
+    .lock-input {
+      width: 100%; padding: 14px 16px; border-radius: 16px; border: 1.5px solid rgba(244, 114, 182, 0.5);
+      background: #fff; color: var(--text-main); font-size: 15px; text-align: center; outline: none; margin-bottom: 10px;
+    }
+    .hint-btn {
+      width: 100%; margin-bottom: 10px; padding: 10px 14px; border-radius: 999px;
+      border: 1px dashed rgba(219, 39, 119, 0.45); background: #fff7fb; color: var(--rose);
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .lock-error { min-height: 20px; font-size: 12.5px; color: #be123c; margin-bottom: 10px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px;
+      border-radius: 20px; background: var(--card-bg); border: 1px solid var(--card-border); backdrop-filter: blur(12px);
+    }
+    .step-label { font-size: 13px; font-weight: 700; color: var(--text-main); white-space: nowrap; }
+    .progress-track { flex: 1; height: 7px; border-radius: 999px; background: rgba(244, 114, 182, 0.22); overflow: hidden; }
+    .progress-fill { height: 100%; width: 3%; border-radius: 999px; background: linear-gradient(90deg, #f472b6, #fb7185, #fbcfe8); transition: width 0.35s ease; }
+    .song-pill {
+      padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(244, 114, 182, 0.45);
+      background: rgba(255, 240, 247, 0.95); color: var(--rose); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .song-pill.playing { background: linear-gradient(135deg, #ec4899, #fb7185); color: #fff; }
+    .stage { flex: 1; display: flex; align-items: center; justify-content: center; }
+    .step-card {
+      width: 100%; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 28px;
+      padding: 24px 18px; backdrop-filter: blur(14px); box-shadow: var(--shadow-glow); animation: cardIn 0.35s ease;
+    }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .step-title { font-family: 'Cormorant Garamond', serif; font-size: 31px; line-height: 1.12; text-align: center; color: var(--text-main); margin-bottom: 10px; }
+    .step-sub { font-size: 14px; line-height: 1.55; text-align: center; color: var(--text-muted); margin-bottom: 16px; }
+    .btn-primary {
+      width: 100%; border: none; border-radius: 999px; padding: 13px 20px; font-size: 14.5px; font-weight: 700;
+      color: #fff; background: linear-gradient(135deg, #ec4899, #f472b6, #fb7185); cursor: pointer;
+    }
+    .stack-gap { display: flex; flex-direction: column; gap: 10px; }
+    .chip-box {
+      padding: 16px; border-radius: 20px; background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(244, 114, 182, 0.32); text-align: center; font-size: 14.5px; line-height: 1.6; color: var(--text-main);
+    }
+    .note-envelope {
+      padding: 18px 16px; border-radius: 22px;
+      background: linear-gradient(145deg, #fff9fc, #ffeaf3);
+      border: 1.5px dashed rgba(236, 72, 153, 0.48);
+      text-align: center; font-family: 'Cormorant Garamond', serif; font-size: 21px; color: var(--rose);
+    }
+    .tap-reveal {
+      width: 100%; text-align: center; padding: 14px 16px; border-radius: 20px; cursor: pointer;
+      border: 1px dashed rgba(244, 114, 182, 0.65); background: linear-gradient(145deg, #fff8fc, #ffe9f3);
+      color: var(--text-main); font-size: 13.5px; font-weight: 600; transition: all 0.25s ease;
+    }
+    .tap-reveal.open { border-style: solid; background: #fff; border-color: rgba(236, 72, 153, 0.55); text-align: left; }
+    .envelope-box {
+      border-radius: 24px; padding: 18px; background: linear-gradient(155deg, #f3e8ff, #fce7f3);
+      border: 1.5px solid rgba(192, 132, 252, 0.5); text-align: center; transition: all 0.55s ease;
+    }
+    .envelope-flap { font-size: 46px; margin-bottom: 8px; transition: transform 0.6s ease; }
+    .envelope-box.opened .envelope-flap { transform: rotateX(165deg) scale(0.92); }
+    .cake-stage { text-align: center; padding: 16px; border-radius: 24px; background: #fff8fc; border: 1.5px dashed rgba(236, 72, 153, 0.45); }
+    .cake-emoji { font-size: 74px; line-height: 1.1; margin-bottom: 10px; transition: transform 0.35s ease; }
+    .cake-stage.cut .cake-emoji { transform: scale(1.08); }
+    .calendar-square {
+      width: 100%; aspect-ratio: 1 / 1; max-width: 310px; margin: 0 auto; padding: 16px; border-radius: 26px;
+      background: #fff9fc; color: var(--paper-ink); border: 2px solid rgba(244, 114, 182, 0.5);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .cal-head { display: flex; justify-content: space-between; font-weight: 700; font-size: 15px; color: var(--rose); }
+    .cal-days, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal-days span { font-size: 10px; font-weight: 700; color: #be185d; }
+    .cal-cell { height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+    .cal-cell.muted { opacity: 0.22; }
+    .cal-cell.jan-6 {
+      background: linear-gradient(135deg, #f472b6, #fb7185); color: #fff; font-weight: 800;
+      box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.35); animation: pulseDate 1.8s ease-in-out infinite;
+    }
+    @keyframes pulseDate { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+    .media-frame {
+      width: 100%; aspect-ratio: 3 / 4; max-height: 390px; border-radius: 22px; overflow: hidden;
+      border: 1.5px solid rgba(244, 114, 182, 0.42); margin-bottom: 10px; background: #fff0f6;
+    }
+    .media-frame img, .media-frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .media-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .media-grid-2 img {
+      width: 100%; aspect-ratio: 3 / 4; height: 225px; object-fit: cover; display: block;
+      border-radius: 18px; border: 1.5px solid rgba(244, 114, 182, 0.42); background: #fff0f6;
+    }
+    .letter-paper { background: var(--paper); color: var(--paper-ink); border-radius: 22px; padding: 18px 16px; border: 1.5px solid rgba(244, 114, 182, 0.48); overflow: hidden; }
+    .letter-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px dashed rgba(219, 39, 119, 0.35); font-family: 'Cormorant Garamond', serif; font-size: 21px; font-weight: 700; }
+    .letter-tag { flex-shrink: 0; padding: 3px 10px; border-radius: 999px; background: linear-gradient(135deg, #f472b6, #fb7185); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; font-weight: 700; }
+    .letter-body-box { height: 230px; overflow-y: auto; padding: 4px; mask-image: linear-gradient(to bottom, #000 72%, transparent 100%); }
+    .letter-body { font-family: 'Cormorant Garamond', serif; font-size: 18.5px; line-height: 1.58; word-wrap: break-word; white-space: pre-line; }
+    .nav-row { display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px; }
+    .nav-btn { padding: 13px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; cursor: pointer; border: none; }
+    .nav-back { background: rgba(255, 252, 254, 0.94); color: var(--text-main); border: 1px solid rgba(244, 114, 182, 0.38); }
+    .nav-next { background: linear-gradient(135deg, #ec4899, #f472b6, #fb7185); color: #fff; }
+    .brand-footer { text-align: center; padding: 16px 14px; border-radius: 22px; background: var(--card-bg); border: 1px solid var(--card-border); }
+    .brand-pill { display: inline-block; padding: 8px 18px; border-radius: 999px; background: linear-gradient(90deg, #f472b6, #fb7185); color: #fff; font-weight: 800; font-size: 14px; margin-bottom: 8px; }
+    .brand-sub { font-size: 12.5px; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <div class="hearts-layer" id="heartsLayer"></div>
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card">
+      <div class="lock-badge">✦ Private Birthday Vault ✦</div>
+      <h1 class="lock-title">For Taimoor</h1>
+      <p class="lock-sub">Aesthetic little sanctuary made by Madina for 6 January</p>
+      <input id="passInput" class="lock-input" type="text" placeholder="Enter passcode..." autocomplete="off" />
+      <button class="hint-btn" id="hintBtn" type="button">✦ Tap for Hint ♥</button>
+      <div class="lock-error" id="lockError"></div>
+      <button class="btn-primary" id="unlockBtn" type="button">Unlock Surprise ♥</button>
+    </div>
+  </div>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="step-label" id="stepLabel">Step 1 / 33</div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <button class="song-pill" id="songBtn" type="button">♪ Song</button>
+    </header>
+    <main class="stage"><section class="step-card" id="stepCard"></section></main>
+    <div class="nav-row">
+      <button class="nav-btn nav-back" id="backBtn" type="button">← Back</button>
+      <button class="nav-btn nav-next" id="nextBtn" type="button">Next →</button>
+    </div>
+    <footer class="brand-footer">
+      <div class="brand-pill">✨ @codedby.romii ✨</div>
+      <div class="brand-sub">Follow our Instagram and TikTok account: @codedby.romii • TikTok</div>
+    </footer>
+  </div>
+  <audio id="mainSong" src="song.mp3" loop preload="auto"></audio>
+  <audio id="softBg" src="soft_bg.mp3" loop preload="auto"></audio>
+  <audio id="introLogo" src="intro_logo.mp3" preload="auto"></audio>
+  <audio id="outroLogo" src="outro_logo.mp3" preload="auto"></audio>
+  <audio id="voiceNote" src="voice.mp3" preload="auto"></audio>
+
+  <script>
+    (() => {
+      const TOTAL = 33;
+      let step = 0, songWasPlaying = false, voiceActive = false, cakeCut = false;
+      let letterTimer = null, envTimer = null, voiceAutoTimer = null;
+      let step2Open = false, step6Open = false, step11Open = false;
+      let step4HeartOpen = false;
+      let pageReveals = {};
+      let wishJarOpen = [false, false, false];
+
+      const mainSong = document.getElementById('mainSong');
+      const softBg = document.getElementById('softBg');
+      const introLogo = document.getElementById('introLogo');
+      const outroLogo = document.getElementById('outroLogo');
+      const voiceNote = document.getElementById('voiceNote');
+      const stepCard = document.getElementById('stepCard');
+      const stepLabel = document.getElementById('stepLabel');
+      const progressFill = document.getElementById('progressFill');
+      const songBtn = document.getElementById('songBtn');
+      const lockScreen = document.getElementById('lockScreen');
+      const passInput = document.getElementById('passInput');
+      const lockError = document.getElementById('lockError');
+      const heartsLayer = document.getElementById('heartsLayer');
+
+      const heartSizes = [18, 26, 36, 22, 42, 20, 32, 24, 38, 19, 28, 34, 21, 40, 25, 30, 22, 36];
+      const heartOpacities = [0.28, 0.45, 0.34, 0.5, 0.25, 0.42, 0.32, 0.48, 0.27, 0.44, 0.36, 0.3, 0.46, 0.26, 0.4, 0.35, 0.47, 0.29];
+      for (let i = 0; i < 18; i++) {
+        const h = document.createElement('span');
+        h.className = 'floating-heart';
+        h.textContent = '❤️';
+        h.style.left = `${(i * 5.8) % 100}%`;
+        h.style.fontSize = `${heartSizes[i]}px`;
+        h.style.opacity = `${heartOpacities[i]}`;
+        h.style.animationDuration = `${8 + (i % 5) * 2.2}s`;
+        h.style.animationDelay = `${(i % 6) * -1.4}s`;
+        heartsLayer.appendChild(h);
+      }
+
+      function syncSongPill() {
+        songBtn.classList.toggle('playing', !mainSong.paused);
+      }
+
+      function stopAllVoices() {
+        [introLogo, outroLogo, voiceNote].forEach((a) => {
+          a.pause(); a.currentTime = 0; a.onended = null; a.onerror = null;
+        });
+      }
+
+      function duckForVoice(el, forceResume = false) {
+        if (!voiceActive) {
+          songWasPlaying = !mainSong.paused || forceResume;
+        } else if (forceResume) {
+          songWasPlaying = true;
+        }
+        voiceActive = true;
+        mainSong.pause();
+        syncSongPill();
+        stopAllVoices();
+        softBg.volume = 0.12;
+        softBg.currentTime = 0;
+        softBg.play().catch(() => {});
+        el.currentTime = 0;
+        el.play().catch(() => {});
+        const finishVoice = () => {
+          softBg.pause();
+          softBg.currentTime = 0;
+          voiceActive = false;
+          if (songWasPlaying) {
+            mainSong.play().then(syncSongPill).catch(() => {});
+          }
+          songWasPlaying = false;
+        };
+        el.onended = finishVoice;
+        el.onerror = finishVoice;
+      }
+
+      window.playMainSong = () => {
+        stopAllVoices();
+        softBg.pause();
+        softBg.currentTime = 0;
+        voiceActive = false;
+        songWasPlaying = true;
+        mainSong.volume = 0.72;
+        mainSong.play().then(syncSongPill).catch(() => {});
+      };
+
+      window.playDuckVoice = (id, forceResume = false) => {
+        const el = document.getElementById(id);
+        if (el) duckForVoice(el, forceResume);
+      };
+
+      songBtn.onclick = () => {
+        if (mainSong.paused) window.playMainSong();
+        else { mainSong.pause(); songWasPlaying = false; voiceActive = false; syncSongPill(); }
+      };
+
+      document.getElementById('hintBtn').onclick = () => {
+        lockError.textContent = 'Hint: your favorite person birthday date';
+      };
+
+      const unlock = () => {
+        if (passInput.value.trim().toLowerCase().replace(/\s+/g, ' ') === '23 october') {
+          lockScreen.classList.add('hidden');
+          window.playMainSong();
+          setTimeout(() => duckForVoice(introLogo, true), 500);
+          render();
+        } else {
+          lockError.textContent = 'Tap Hint above if you need a clue ♥';
+        }
+      };
+      document.getElementById('unlockBtn').onclick = unlock;
+      passInput.onkeydown = (e) => { if (e.key === 'Enter') unlock(); };
+
+      const renderCalendar = () => {
+        const blanks = Array.from({ length: 4 }, () => '<div class="cal-cell muted"></div>').join('');
+        const days = Array.from({ length: 31 }, (_, i) =>
+          `<div class="cal-cell ${i + 1 === 6 ? 'jan-6' : ''}">${i + 1 === 6 ? '6 ♥' : i + 1}</div>`
+        ).join('');
+        return `<div class="calendar-square"><div class="cal-head"><span>JANUARY</span><span>✦ 6 ✦</span></div><div class="cal-days"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="cal-grid">${blanks}${days}</div></div>`;
+      };
+
+      const startLetterTyping = (textElement, fullText, delayMs = 42) => {
+        if (!textElement) return;
+        textElement.textContent = '';
+        let index = 0;
+        if (letterTimer) clearTimeout(letterTimer);
+        const typeChar = () => {
+          if (index < fullText.length) {
+            textElement.textContent += fullText.charAt(index);
+            index++;
+            const scrollBox = textElement.closest('.letter-body-box');
+            if (scrollBox) {
+              const targetTop = scrollBox.scrollHeight - scrollBox.clientHeight;
+              if (targetTop > 0) scrollBox.scrollTop += (targetTop - scrollBox.scrollTop) * 0.35 + 1.5;
+            }
+            letterTimer = setTimeout(typeChar, delayMs);
+          }
+        };
+        typeChar();
+      };
+
+      const autoOpenEnvelopeAndType = (boxId, textId, text, delayMs = 38) => {
+        if (envTimer) clearTimeout(envTimer);
+        envTimer = setTimeout(() => {
+          const box = document.getElementById(boxId);
+          if (box) box.classList.add('opened');
+          startLetterTyping(document.getElementById(textId), text, delayMs);
+        }, 650);
+      };
+
+      const autoPlayVideo = () => {
+        setTimeout(() => {
+          const vid = stepCard.querySelector('video');
+          if (vid) {
+            vid.muted = true;
+            vid.play().catch(() => {});
+          }
+        }, 80);
+      };
+
+      window.unmuteVideo = () => {
+        const vid = stepCard.querySelector('video');
+        if (vid) { vid.muted = false; vid.play().catch(() => {}); }
+      };
+
+      window.cutCakeNow = () => {
+        cakeCut = true;
+        render();
+      };
+      window.toggleState = (key, idx = null) => {
+        if (key === 'step2') step2Open = !step2Open;
+        else if (key === 'step4') step4HeartOpen = !step4HeartOpen;
+        else if (key === 'step6') step6Open = !step6Open;
+        else if (key === 'step11') step11Open = !step11Open;
+        else if (key === 'page' && idx !== null) pageReveals[idx] = !pageReveals[idx];
+        render();
+      };
+
+      window.toggleWishJar = (idx) => {
+        wishJarOpen[idx] = !wishJarOpen[idx];
+        render();
+      };
+
+      const render = () => {
+        if (letterTimer) { clearTimeout(letterTimer); letterTimer = null; }
+        if (envTimer) { clearTimeout(envTimer); envTimer = null; }
+        if (voiceAutoTimer) { clearTimeout(voiceAutoTimer); voiceAutoTimer = null; }
+
+        if (step !== 13 && voiceActive) {
+          stopAllVoices();
+          softBg.pause();
+          softBg.currentTime = 0;
+          voiceActive = false;
+          if (songWasPlaying) {
+            mainSong.play().then(syncSongPill).catch(() => {});
+            songWasPlaying = false;
+          }
+        }
+
+        let title = '', sub = '', html = '';
+        progressFill.style.width = `${Math.min(100, ((step + 1) / TOTAL) * 100)}%`;
+        stepLabel.textContent = `Step ${step + 1} / ${TOTAL}`;
+
+        switch (step) {
+          case 0:
+            title = 'Happy Birthday, Taimoor';
+            sub = 'A soft, aesthetic space crafted by Madina for 6 January.';
+            html = `<div class="stack-gap"><div class="chip-box">Your song is playing softly in the background. Tap below anytime to replay the opening voice logo.</div><button class="btn-primary" type="button" onclick="playDuckVoice('introLogo', true);">▶ Play Intro Voice Logo</button></div>`;
+            break;
+          case 1:
+            title = 'Little Warm-Up';
+            sub = 'Take a deep breath, Taimoor—this whole space is yours.';
+            html = `<button class="tap-reveal ${step2Open ? 'open' : ''}" type="button" onclick="toggleState('step2')">${step2Open ? '<div style="font-family:\'Cormorant Garamond\',serif;font-size:21px;line-height:1.5;color:var(--rose);text-align:center;">Soft lights, quiet prayers, and every little reason Madina adores you.</div>' : '✦ Tap to unseal Madina\'s warm-up note ♥'}</button>`;
+            break;
+          case 2:
+            title = 'Intro Voice Logo';
+            sub = 'Main song ducks under soft_bg.mp3 while intro_logo.mp3 plays, then resumes.';
+            html = `<div class="stack-gap"><button class="btn-primary" type="button" onclick="playDuckVoice('introLogo', true);">▶ Play Intro Logo</button><div class="chip-box">Every voice moment here ducks the song automatically.</div></div>`;
+            break;
+          case 3:
+            title = 'Happy Birthday, Taimoor';
+            sub = 'May every year bring calm mornings, proud wins, and endless warmth.';
+            html = `<div class="stack-gap"><div class="note-envelope" onclick="toggleState('step4')" style="cursor:pointer;min-height:128px;display:flex;align-items:center;justify-content:center;padding:18px;">${step4HeartOpen ? '<span style="font-size:19px;line-height:1.55;color:var(--paper-ink);">In every season and every quiet hour, Madina\'s heart chooses you first.</span>' : '<span style="font-size:46px;animation:pulse 1.9s infinite;">♥</span>'}</div><p style="font-size:12.5px;text-align:center;color:var(--text-muted);">${step4HeartOpen ? 'Tap heart to seal again' : 'Tap the heart inside the box to reveal'}</p></div>`;
+            break;
+          case 4:
+            title = 'First Frames';
+            sub = 'Two quiet moments from your story.';
+            html = `<div class="media-grid-2"><img src="photo1.jpg" alt="Photo 1" /><img src="photo2.jpg" alt="Photo 2" /></div>`;
+            break;
+          case 5:
+            title = 'Song Dedication';
+            sub = 'Every note playing in the background carries Madina\'s quiet smile for you.';
+            html = `<button class="tap-reveal ${step6Open ? 'open' : ''}" type="button" onclick="toggleState('step6')">${step6Open ? '<div style="font-family:\'Cormorant Garamond\',serif;font-size:21px;line-height:1.5;color:var(--rose);text-align:center;">“Some people aren\'t just dates on a calendar—they\'re the calm inside every season.”</div>' : '✦ Tap to reveal song dedication ♥'}</button>`;
+            break;
+          case 6:
+            title = 'Six January';
+            sub = 'Marked with warmth and quiet gratitude.';
+            html = renderCalendar();
+            break;
+          case 7:
+            title = 'First Clip';
+            sub = 'Auto-playing moving keepsake for Taimoor.';
+            html = `<div class="media-frame"><video src="vadio1.mp4" autoplay muted loop playsinline controls></video></div><button class="btn-primary" type="button" onclick="unmuteVideo()">🔊 Tap for Sound</button>`;
+            autoPlayVideo();
+            break;
+          case 8:
+            title = 'More Frames';
+            sub = 'Softly framed memories.';
+            html = `<div class="media-grid-2"><img src="photo3.jpg" alt="Photo 3" /><img src="photo4.jpg" alt="Photo 4" /></div>`;
+            break;
+          case 9:
+            title = 'Cake Cutting Moment';
+            sub = 'Make a wish, Taimoor, and tap the cake to cut it.';
+            html = `<div class="cake-stage ${cakeCut ? 'cut' : ''}" onclick="cutCakeNow()" style="cursor:pointer;"><div class="cake-emoji">${cakeCut ? '🎂✨✂️' : '🎂🕯️'}</div><div style="font-family:'Cormorant Garamond',serif;font-size:23px;color:var(--rose);font-weight:700;">${cakeCut ? 'Happy Birthday Jaan! Slice cut with love ♥' : 'Tap Cake to Cut'}</div></div>`;
+            break;
+          case 10:
+            title = 'Keepsake Note';
+            sub = 'If these four frames could speak, they\'d only whisper thank you, Taimoor.';
+            html = `<button class="tap-reveal ${step11Open ? 'open' : ''}" type="button" onclick="toggleState('step11')">${step11Open ? '<div style="font-family:\'Cormorant Garamond\',serif;font-size:21px;line-height:1.5;color:var(--rose);text-align:center;">Madina keeps every small moment with you safely tucked away.</div>' : '✦ Tap to open keepsake note ♥'}</button>`;
+            break;
+          case 11:
+            title = 'Second Clip';
+            sub = 'Auto-playing motion memory.';
+            html = `<div class="media-frame"><video src="vadio2.mp4" autoplay muted loop playsinline controls></video></div><button class="btn-primary" type="button" onclick="unmuteVideo()">🔊 Tap for Sound</button>`;
+            autoPlayVideo();
+            break;
+          case 12:
+            title = 'First Letter';
+            sub = 'Auto-typing with smooth upward scrolling.';
+            html = `<div class="letter-paper"><div class="letter-head"><span>For Taimoor</span><span class="letter-tag">Letter I</span></div><div class="letter-body-box"><div class="letter-body" id="letterBox1"></div></div></div>`;
+            setTimeout(() => startLetterTyping(document.getElementById('letterBox1'), "Taimoor,\n\nSome people enter a life like a sudden storm, and others arrive like morning light—quiet, steady, and impossible to ignore.\n\nMadina is grateful for every conversation, every pause, and every ordinary evening that felt softer because of you.\n\nMay this year hold peace in your chest and pride in everything you build.\n\nAlways yours,\nMadina", 42), 60);
+            break;
+          case 13:
+            title = 'Madina\'s Voice Note';
+            sub = 'Main song paused automatically—soft_bg.mp3 plays with voice.mp3, then main song resumes.';
+            html = `<div class="stack-gap"><div class="chip-box" style="font-family:'Cormorant Garamond',serif;font-size:21px;color:var(--rose);">🎙 Personal birthday note for Taimoor</div><button class="btn-primary" type="button" onclick="playDuckVoice('voiceNote', true);">▶ Play / Replay Voice Note</button></div>`;
+            voiceAutoTimer = setTimeout(() => duckForVoice(voiceNote, true), 120);
+            break;
+          case 14:
+            title = 'Envelope Letter — Birthday Jaan';
+            sub = 'Box opens automatically with your birthday message.';
+            html = `<div class="envelope-box" id="envBox2"><div class="envelope-flap">🎁</div><div class="letter-paper"><div class="letter-head"><span>Birthday Jaan</span><span class="letter-tag">Envelope II</span></div><div class="letter-body-box"><div class="letter-body" id="envLetter2"></div></div></div></div>`;
+            autoOpenEnvelopeAndType('envBox2', 'envLetter2', "Happy Birthday jaan — you are my everything. Every moment with you is magical. I'm so lucky to have you in my life; you are the most caring and loving person I have ever met. May this special day bring you endless happiness, love, and everything you've ever wished for. I promise to always cherish and respect you and to support you in all your dreams and goals. I love you so much.", 38);
+            break;
+          case 15:
+            title = 'Envelope Letter — My Favourite Person';
+            sub = 'Box opens automatically with your blessing note.';
+            html = `<div class="envelope-box" id="envBox3"><div class="envelope-flap">💜</div><div class="letter-paper"><div class="letter-head"><span>Favourite Person</span><span class="letter-tag">Envelope III</span></div><div class="letter-body-box"><div class="letter-body" id="envLetter3"></div></div></div></div>`;
+            autoOpenEnvelopeAndType('envBox3', 'envLetter3', "Happyyyyyy birthday my bbyyyyyy. May God always bless you, keep smiling as your smile is precious. Lucky to have you in my life, never wanna lose you. Happy Birthday To My Favourite Person — wish you many more happy returns of the day and always God bless you, my sweet heart.", 38);
+            break;
+          case 16:
+            title = 'Third Clip';
+            sub = 'Auto-playing closing video keepsake.';
+            html = `<div class="media-frame"><video src="vadio3.mp4" autoplay muted loop playsinline controls></video></div><button class="btn-primary" type="button" onclick="unmuteVideo()">🔊 Tap for Sound</button>`;
+            autoPlayVideo();
+            break;
+          case 17: case 18: case 19: case 20: case 21: case 22: case 23: {
+            const notes = {
+              17: 'Madina prays every step ahead brings calm, clarity, and answered duas for you.',
+              18: 'Even in your quietest moments, Taimoor, you are deeply admired.',
+              19: 'Your strength makes hard days look softer than they really are.',
+              20: 'May every road you choose open with barakah and peace.',
+              21: 'A single smile from you still changes the mood of the room.',
+              22: 'Madina is proud of the man you are becoming every single day.',
+              23: 'May your heart always feel safe, heard, and appreciated.'
+            };
+            const open = !!pageReveals[step];
+            title = `Keepsake Page ${step + 1}`;
+            sub = 'Tap to unseal this page.';
+            html = `<button class="tap-reveal ${open ? 'open' : ''}" type="button" onclick="toggleState('page', ${step})">${open ? `<div style="font-family:'Cormorant Garamond',serif;font-size:21px;line-height:1.5;color:var(--rose);text-align:center;">${notes[step]}</div>` : `✦ Tap to unseal Keepsake Page ${step + 1} ♥`}</button>`;
+            break;
+          }
+          case 24:
+            title = 'Second Letter';
+            sub = 'Unfolding smoothly line by line.';
+            html = `<div class="letter-paper"><div class="letter-head"><span>Quiet Promise</span><span class="letter-tag">Letter II</span></div><div class="letter-body-box"><div class="letter-body" id="letterBox2"></div></div></div>`;
+            setTimeout(() => startLetterTyping(document.getElementById('letterBox2'), "Taimoor,\n\nNo matter how busy the days become, remember that there is always a corner kept warm for you.\n\nYour patience, your laugh, and the way you carry responsibilities deserve every gentle blessing.\n\nHappy birthday again, my favorite chapter.\n\nMadina", 42), 60);
+            break;
+          case 25:
+            title = 'Keepsake Recap';
+            sub = 'Every piece of this vault was made for Taimoor.';
+            html = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="chip-box">4 Frames ✓</div><div class="chip-box">3 Clips ✓</div><div class="chip-box">6 January ✓</div><div class="chip-box">Letters & Voice ✓</div></div>`;
+            break;
+          case 26: case 27: {
+            const ref = {
+              26: 'May your heart always stay light and unhurried.',
+              27: 'May every answered prayer arrive gentler than you even imagined.'
+            };
+            const open = !!pageReveals[step];
+            title = `Wish Reflection ${step + 1}`;
+            sub = 'Tap to reveal your blessing.';
+            html = `<button class="tap-reveal ${open ? 'open' : ''}" type="button" onclick="toggleState('page', ${step})">${open ? `<div style="font-family:'Cormorant Garamond',serif;font-size:21px;line-height:1.5;color:var(--rose);text-align:center;">${ref[step]}</div>` : `✦ Tap to unseal Reflection ${step + 1} ♥`}</button>`;
+            break;
+          }
+          case 28: {
+            title = 'Wish Jar';
+            sub = 'Tap each chit to unseal a birthday wish.';
+            const jarWishes = [
+              'Wish 01: May every plan you hold quietly turn into answered dua.',
+              'Wish 02: May your heart always stay light and unhurried.',
+              'Wish 03: May every 6 January keep reminding you how deeply you are cherished.'
+            ];
+            html = `<div class="stack-gap">${jarWishes.map((txt, i) => `<button class="tap-reveal ${wishJarOpen[i] ? 'open' : ''}" type="button" onclick="toggleWishJar(${i})">${wishJarOpen[i] ? txt : `✦ Tap to unseal Wish 0${i + 1}`}</button>`).join('')}</div>`;
+            break;
+          }
+          case 29: case 30: case 31: {
+            const finalNotes = {
+              29: 'Thank you for being Taimoor.',
+              30: 'Every dua Madina whispers carries your name.',
+              31: 'Here is to many more birthdays side by side.'
+            };
+            const open = !!pageReveals[step];
+            title = 'Before Goodbye';
+            sub = 'Tap to unseal this final note.';
+            html = `<button class="tap-reveal ${open ? 'open' : ''}" type="button" onclick="toggleState('page', ${step})">${open ? `<div style="font-family:'Cormorant Garamond',serif;font-size:21px;line-height:1.5;color:var(--rose);text-align:center;">${finalNotes[step]}</div>` : '✦ Tap to unseal note ♥'}</button>`;
+            break;
+          }
+          case 32:
+            title = 'Outro Voice Logo';
+            sub = 'Song ducks under soft_bg.mp3 while outro_logo.mp3 plays, then resumes.';
+            html = `<div class="stack-gap"><button class="btn-primary" type="button" onclick="playDuckVoice('outroLogo', true);">▶ Play Outro Voice Logo</button><div class="chip-box">Happy Birthday, Taimoor — with love from Madina.</div></div>`;
+            break;
+        }
+
+        stepCard.innerHTML = `<h2 class="step-title">${title}</h2><p class="step-sub">${sub}</p>${html}`;
+      };
+
+      document.getElementById('backBtn').onclick = () => { if (step > 0) { step--; render(); } };
+      document.getElementById('nextBtn').onclick = () => { if (step < TOTAL - 1) { step++; render(); } };
+
+      render();
+    })();
+  </script>
+</body>
+</html>
