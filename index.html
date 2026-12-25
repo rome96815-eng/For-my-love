@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Taimoor — Birthday Surprise by Madina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #150924; --bg-mid: #281042; --card-bg: rgba(34, 15, 56, 0.78);
+      --card-border: rgba(255, 214, 165, 0.26); --lavender: #d8b4fe; --pink: #f472b6;
+      --gold: #fbbf24; --gold-soft: #fde68a; --cream: #fdf7f2; --paper: #fff9f2;
+      --paper-ink: #3b1d4a; --text-main: #f8f3ff; --text-muted: #d6c7ea;
+      --shadow-glow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at 20% 15%, rgba(168, 85, 247, 0.28), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(251, 191, 36, 0.16), transparent 42%),
+        linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 55%, #12071e 100%);
+      color: var(--text-main); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow-x: hidden;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; background: url("bg_aesthetic.jpg") center / cover no-repeat;
+      opacity: 0.18; pointer-events: none; z-index: 0;
+    }
+    .hearts-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+    .floating-heart {
+      position: absolute; bottom: -40px; color: rgba(244, 114, 182, 0.58);
+      filter: drop-shadow(0 0 8px rgba(244, 114, 182, 0.45)); animation: floatUp linear infinite; user-select: none;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) translateX(0) scale(0.85) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.85; }
+      50% { transform: translateY(-52vh) translateX(14px) scale(1.05) rotate(12deg); }
+      100% { transform: translateY(-112vh) translateX(-12px) scale(0.95) rotate(-10deg); opacity: 0; }
+    }
+    .app-shell {
+      position: relative; z-index: 2; width: 100%; max-width: 460px; min-height: 100dvh;
+      margin: 0 auto; padding: 14px 14px 24px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .lock-screen {
+      position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+      padding: 20px; background: radial-gradient(circle at 50% 25%, rgba(192, 132, 252, 0.25), transparent 55%),
+        linear-gradient(165deg, #140822 0%, #260e3e 100%); transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .lock-screen.hidden { opacity: 0; transform: scale(1.04); pointer-events: none; }
+    .lock-card {
+      width: 100%; max-width: 390px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 28px; padding: 28px 22px; text-align: center; backdrop-filter: blur(16px); box-shadow: var(--shadow-glow);
+    }
+    .lock-badge {
+      display: inline-flex; padding: 6px 14px; border-radius: 999px; background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.35); color: var(--gold-soft); font-size: 12px; font-weight: 600; margin-bottom: 14px;
+    }
+    .lock-title { font-family: 'Cormorant Garamond', serif; font-size: 32px; color: var(--cream); margin-bottom: 8px; }
+    .lock-sub { font-size: 13.5px; color: var(--text-muted); margin-bottom: 18px; }
+    .lock-input {
+      width: 100%; padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(216, 180, 254, 0.35);
+      background: rgba(15, 6, 26, 0.72); color: var(--cream); font-size: 15px; text-align: center; outline: none; margin-bottom: 10px;
+    }
+    .lock-error { min-height: 20px; font-size: 12.5px; color: #fda4af; margin-bottom: 10px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px;
+      border-radius: 20px; background: rgba(25, 11, 42, 0.84); border: 1px solid var(--card-border); backdrop-filter: blur(12px);
+    }
+    .step-label { font-size: 13px; font-weight: 700; color: var(--cream); white-space: nowrap; }
+    .progress-track { flex: 1; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+    .progress-fill { height: 100%; width: 3.33%; border-radius: 999px; background: linear-gradient(90deg, var(--pink), var(--lavender), var(--gold)); transition: width 0.35s ease; }
+    .song-pill {
+      padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(251, 191, 36, 0.12); color: var(--gold-soft); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .song-pill.playing { background: linear-gradient(135deg, rgba(244, 114, 182, 0.3), rgba(251, 191, 36, 0.3)); }
+    .stage { flex: 1; display: flex; align-items: center; justify-content: center; }
+    .step-card {
+      width: 100%; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 28px;
+      padding: 24px 18px; backdrop-filter: blur(16px); box-shadow: var(--shadow-glow); animation: cardIn 0.35s ease;
+    }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .step-title { font-family: 'Cormorant Garamond', serif; font-size: 31px; line-height: 1.12; text-align: center; color: var(--cream); margin-bottom: 10px; }
+    .step-sub { font-size: 14px; line-height: 1.55; text-align: center; color: var(--text-muted); margin-bottom: 18px; }
+    .btn-primary {
+      width: 100%; border: none; border-radius: 999px; padding: 13px 20px; font-size: 14.5px; font-weight: 700;
+      color: #230b36; background: linear-gradient(135deg, var(--pink), var(--lavender), var(--gold)); cursor: pointer;
+    }
+    .btn-secondary {
+      width: 100%; border-radius: 999px; padding: 12px 18px; font-size: 13.5px; font-weight: 600;
+      color: var(--text-muted); background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); cursor: pointer;
+    }
+    .stack-gap { display: flex; flex-direction: column; gap: 10px; }
+    .chip-box {
+      padding: 16px; border-radius: 20px; background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(251, 191, 36, 0.32); text-align: center; font-size: 14.5px; line-height: 1.6; color: var(--cream);
+    }
+    .calendar-square {
+      width: 100%; aspect-ratio: 1 / 1; max-width: 310px; margin: 0 auto; padding: 16px; border-radius: 26px;
+      background: linear-gradient(160deg, #fff8ef 0%, #f7e8ff 100%); color: var(--paper-ink);
+      border: 2px solid rgba(251, 191, 36, 0.78); display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .cal-head { display: flex; justify-content: space-between; font-weight: 700; font-size: 15px; color: #5b2169; }
+    .cal-days, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal-days span { font-size: 10px; font-weight: 700; color: #8b5cf6; }
+    .cal-cell { height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+    .cal-cell.muted { opacity: 0.22; }
+    .cal-cell.jan-6 {
+      background: linear-gradient(135deg, #ec4899, #f59e0b); color: #fff; font-weight: 800;
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.45); animation: pulseDate 1.8s ease-in-out infinite;
+    }
+    @keyframes pulseDate { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+    .media-frame { border-radius: 20px; overflow: hidden; border: 1px solid rgba(251, 191, 36, 0.35); max-height: 245px; margin-bottom: 12px; background: #12071d; }
+    .media-frame img, .media-frame video { width: 100%; max-height: 245px; object-fit: cover; display: block; }
+    .media-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .media-grid-2 img { width: 100%; height: 135px; object-fit: cover; display: block; border-radius: 16px; border: 1px solid rgba(251, 191, 36, 0.3); }
+    .memory-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .scratch-wrap { position: relative; width: 100%; height: 185px; border-radius: 22px; overflow: hidden; border: 1.5px solid rgba(251, 191, 36, 0.55); background: linear-gradient(135deg, #3b1557, #1b0a2c); }
+    .scratch-under { position: absolute; inset: 0; padding: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; }
+    .scratch-canvas { position: relative; width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; }
+    .letter-paper { background: var(--paper); color: var(--paper-ink); border-radius: 22px; padding: 18px 16px; border: 1.5px solid rgba(251, 191, 36, 0.7); box-shadow: inset 0 0 0 4px rgba(244, 114, 182, 0.12); overflow: hidden; }
+    .letter-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px dashed rgba(126, 34, 206, 0.28); font-family: 'Cormorant Garamond', serif; font-size: 21px; font-weight: 700; }
+    .letter-tag { flex-shrink: 0; padding: 3px 10px; border-radius: 999px; background: linear-gradient(135deg, #f472b6, #fbbf24); color: #220933; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; font-weight: 700; }
+    .letter-body { font-family: 'Cormorant Garamond', serif; font-size: 19px; line-height: 1.52; word-wrap: break-word; }
+    .nav-row { display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px; }
+    .nav-btn { padding: 13px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; cursor: pointer; border: none; }
+    .nav-back { background: rgba(255, 255, 255, 0.08); color: var(--cream); border: 1px solid rgba(255, 255, 255, 0.15); }
+    .nav-next { background: linear-gradient(135deg, var(--pink), var(--lavender), var(--gold)); color: #220933; }
+    .brand-footer {
+      text-align: center; padding: 16px 14px; border-radius: 22px;
+      background: linear-gradient(145deg, rgba(126, 34, 206, 0.45), rgba(45, 14, 78, 0.85)); border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+    .brand-pill {
+      display: inline-block; padding: 8px 18px; border-radius: 999px; background: linear-gradient(90deg, #f59e0b, #ec4899);
+      color: #fff; font-weight: 800; font-size: 14px; margin-bottom: 8px;
+    }
+    .brand-sub { font-size: 12.5px; color: var(--cream); }
+  </style>
+</head>
+<body>
+  <div class="hearts-layer" id="heartsLayer"></div>
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card">
+      <div class="lock-badge">✦ Private Birthday Vault ✦</div>
+      <h1 class="lock-title">For Taimoor</h1>
+      <p class="lock-sub">Enter our special passcode to unlock Madina's surprise</p>
+      <input id="passInput" class="lock-input" type="text" placeholder="Type passcode..." autocomplete="off" />
+      <div class="lock-error" id="lockError"></div>
+      <button class="btn-primary" id="unlockBtn" type="button">Unlock Surprise ♥</button>
+    </div>
+  </div>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="step-label" id="stepLabel">Step 1 / 30</div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <button class="song-pill" id="songBtn" type="button">♪ Song</button>
+    </header>
+    <main class="stage"><section class="step-card" id="stepCard"></section></main>
+    <div class="nav-row">
+      <button class="nav-btn nav-back" id="backBtn" type="button">← Back</button>
+      <button class="nav-btn nav-next" id="nextBtn" type="button">Next →</button>
+    </div>
+    <footer class="brand-footer">
+      <div class="brand-pill">✨ @codedby.romii ✨</div>
+      <div class="brand-sub">Follow our Instagram and TikTok account: @codedby.romii • TikTok</div>
+    </footer>
+  </div>
+  <audio id="mainSong" src="song.mp3" loop preload="auto"></audio>
+  <audio id="softBg" src="soft_bg.mp3" loop preload="auto"></audio>
+  <audio id="introLogo" src="intro_logo.mp3" preload="auto"></audio>
+  <audio id="outroLogo" src="outro_logo.mp3" preload="auto"></audio>
+  <audio id="voiceNote" src="voice.mp3" preload="auto"></audio>
+  <script>
+    (() => {
+      const TOTAL = 30;
+      let step = 0, songWasPlaying = false;
+      let scratchIdx = 0, letterIdx = 0, openTab = 0, compIdx = 0;
+      let quizAns = [false, false, false], jars = [false, false, false];
+      let sealed = false, candleLit = true, scratchCleanup = null;
+
+      const mainSong = document.getElementById('mainSong'), softBg = document.getElementById('softBg');
+      const introLogo = document.getElementById('introLogo'), outroLogo = document.getElementById('outroLogo');
+      const voiceNote = document.getElementById('voiceNote'), stepCard = document.getElementById('stepCard');
+      const stepLabel = document.getElementById('stepLabel'), progressFill = document.getElementById('progressFill');
+      const songBtn = document.getElementById('songBtn'), lockScreen = document.getElementById('lockScreen');
+      const passInput = document.getElementById('passInput'), lockError = document.getElementById('lockError');
+      const heartsLayer = document.getElementById('heartsLayer');
+
+      for (let i = 0; i < 18; i++) {
+        const h = document.createElement('span');
+        h.className = 'floating-heart';
+        h.textContent = i % 2 ? '♥' : '♡';
+        h.style.left = `${(i * 5.7) % 100}%`;
+        h.style.fontSize = `${14 + (i % 4) * 5}px`;
+        h.style.animationDuration = `${7 + (i % 5) * 2}s`;
+        h.style.animationDelay = `${(i % 6) * -1.3}s`;
+        heartsLayer.appendChild(h);
+      }
+
+      function syncSongPill() {
+        songBtn.classList.toggle('playing', !mainSong.paused);
+      }
+
+      function duckForVoice(el) {
+        if (!mainSong.paused) {
+          songWasPlaying = true;
+          mainSong.pause();
+          syncSongPill();
+        }
+        softBg.volume = 0.25;
+        softBg.play().catch(() => {});
+        el.currentTime = 0;
+        el.play().catch(() => {});
+        el.onended = () => {
+          softBg.pause();
+          if (songWasPlaying) {
+            mainSong.play().then(syncSongPill).catch(() => {});
+            songWasPlaying = false;
+          }
+        };
+      }
+
+      songBtn.onclick = () => {
+        if (mainSong.paused) {
+          mainSong.play().then(syncSongPill).catch(() => {});
+        } else {
+          mainSong.pause();
+          syncSongPill();
+        }
+      };
+
+      const unlock = () => {
+        if (passInput.value.trim().toLowerCase().replace(/\s+/g, ' ') === '23 october') {
+          lockScreen.classList.add('hidden');
+          duckForVoice(introLogo);
+          render();
+        } else {
+          lockError.textContent = 'Hint: our special passcode ♥';
+        }
+      };
+      document.getElementById('unlockBtn').onclick = unlock;
+      passInput.onkeydown = (e) => { if (e.key === 'Enter') unlock(); };
+
+      const renderCalendar = () => {
+        const blanks = Array.from({ length: 4 }, () => '<div class="cal-cell muted"></div>').join('');
+        const days = Array.from({ length: 31 }, (_, i) =>
+          `<div class="cal-cell ${i + 1 === 6 ? 'jan-6' : ''}">${i + 1 === 6 ? '6 ♥' : i + 1}</div>`
+        ).join('');
+        return `<div class="calendar-square"><div class="cal-head"><span>JANUARY</span><span>✦ 6 ✦</span></div><div class="cal-days"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="cal-grid">${blanks}${days}</div></div>`;
+      };
+
+      const scratchNotes = [
+        "Forever my favorite person, Taimoor ♥",
+        "Every quiet smile of yours is Madina's favorite view ✨",
+        "May this birthday bring you peace, pride & warmth ♥"
+      ];
+      const letters = [
+        { label: 'Letter 1', tag: '♥ Madina', text: "I don't always find big enough words for what you mean to me, Taimoor. You are my calm, my steady ground, and the sweetest part of my days." },
+        { label: 'Message 2', tag: '✦ 6 Jan', text: "From quiet laughs to late-night talks, every memory with you feels softer and brighter than the last." },
+        { label: 'Message 3', tag: '♡ Always', text: "Whenever life gets heavy, remember someone is praying for your peace, your smile, and every dream you chase." },
+        { label: 'Blessing 4', tag: '✨ Dua', text: "May Allah protect your heart, lift your name high, and fill your coming years with barakah and joy." }
+      ];
+      const openWhen = [
+        { title: "When You're Tired", body: "Rest your shoulders, Taimoor. You don't have to carry everything in one breath today." },
+        { title: "When You Miss Me", body: "Close your eyes—Madina's quiet prayers are already right beside you." },
+        { title: "When You Smile", body: "Keep that smile; it's the brightest light in this whole link." }
+      ];
+      const compliments = [
+        "You make even quiet waiting feel worthwhile, Taimoor ♥",
+        "Your voice still feels like the calmest place in the room.",
+        "Madina admires the grace you carry without ever asking for applause.",
+        "Every birthday with you deserves softer lights and bigger duas."
+      ];
+      const jarNotes = [
+        "Wish 01: May every plan you hold quietly turn into answered dua.",
+        "Wish 02: May your heart always stay light and unhurried.",
+        "Wish 03: May every 6 January keep reminding you how deeply you are cherished."
+      ];
+
+      const steps = [
+        // 1
+        () => `<h2 class="step-title">Hey Love, Ready? ♥</h2><p class="step-sub">A heartfelt birthday surprise crafted for Taimoor by Madina.</p><div class="stack-gap"><button class="btn-primary" id="yes1" type="button">Yes, Let's Begin</button><button class="btn-secondary" id="no1" type="button">No, not allowed</button></div>`,
+        // 2
+        () => `<h2 class="step-title">Little Warm-Up</h2><p class="step-sub">Take a deep breath, Taimoor—this whole space is yours.</p><div class="chip-box">Soft lights, quiet prayers, and every little reason Madina adores you.</div>`,
+        // 3
+        () => `<h2 class="step-title">Intro Voice Logo</h2><p class="step-sub">Tap to hear the opening voice logo.</p><button class="btn-primary" id="introBtn" type="button">▶ Play Intro Logo</button>`,
+        // 4
+        () => `<h2 class="step-title">Happy Birthday, Taimoor</h2><p class="step-sub">May every year bring calm mornings, proud wins, and endless warmth.</p><div class="chip-box" style="font-size:34px;color:#fbbf24;">♥</div>`,
+        // 5
+        () => `<h2 class="step-title">6 January Calendar</h2><p class="step-sub">Only <strong>6 January</strong> shines in this square keepsake.</p>${renderCalendar()}`,
+        // 6
+        () => `<h2 class="step-title">Song Dedication</h2><p class="step-sub">Every note playing in the background carries Madina's quiet smile for you.</p><div class="chip-box">“Some people aren't just dates on a calendar—they're the calm inside every season.”</div>`,
+        // 7
+        () => `<h2 class="step-title">Frame 01</h2><div class="media-frame"><img src="photo1.jpg" alt="Memory 1"></div><p class="step-sub">A still frame that always makes Madina's heart lighter.</p>`,
+        // 8
+        () => `<h2 class="step-title">Frame 02</h2><div class="media-frame"><img src="photo2.jpg" alt="Memory 2"></div><p class="step-sub">Quiet grace, steady presence, and my favorite human.</p>`,
+        // 9
+        () => `<h2 class="step-title">Scratch to Reveal</h2><p class="step-sub">Rub gently to uncover a little note for Taimoor.</p><div class="scratch-wrap"><div class="scratch-under"><div style="font-family:'Cormorant Garamond',serif;font-size:23px;font-weight:700;color:#fde68a;">${scratchNotes[scratchIdx]}</div><div style="font-size:12.5px;color:#f5d0fe;">♥ Soft hearts floating behind every wish for you ♥</div></div><canvas class="scratch-canvas" id="scratchCanvas"></canvas></div><div style="margin-top:10px;"><button class="btn-secondary" id="swapScratch" type="button">Change Scratch Note ✦</button></div>`,
+        // 10
+        () => `<h2 class="step-title">Our Memories</h2><div class="media-grid-2"><img src="photo3.jpg" alt="Memory 3"><img src="photo4.jpg" alt="Memory 4"></div><div class="memory-grid"><div class="chip-box" style="padding:11px;font-size:12.5px;">Your calm voice heals my busiest days ♥</div><div class="chip-box" style="padding:11px;font-size:12.5px;border-color:rgba(251,191,36,0.75);background:linear-gradient(145deg,rgba(251,191,36,0.22),rgba(244,114,182,0.2));">Every <strong>6 January</strong> feels brighter with you ✨</div><div class="chip-box" style="padding:11px;font-size:12.5px;">My safest place &amp; my biggest blessing 🤍</div><div class="chip-box" style="padding:11px;font-size:12.5px;">Always choosing you, in every lifetime ♥</div></div>`,
+        // 11
+        () => `<h2 class="step-title">Keepsake Note</h2><p class="step-sub">If these four frames could speak, they'd only whisper thank you, Taimoor.</p><div class="chip-box">Madina keeps every small moment with you safely tucked away.</div>`,
+        // 12
+        () => `<h2 class="step-title">Our Timeline</h2><p class="step-sub">Little milestones that led right here.</p><div class="stack-gap"><div class="chip-box" style="padding:11px;font-size:13px;">✦ First hello — quiet curiosity</div><div class="chip-box" style="padding:11px;font-size:13px;">♥ Endless conversations — comfort found</div><div class="chip-box" style="padding:11px;font-size:13px;border-color:rgba(251,191,36,0.75);background:linear-gradient(145deg,rgba(251,191,36,0.22),rgba(244,114,182,0.2));">★ <strong>6 January</strong> — forever anchored</div><div class="chip-box" style="padding:11px;font-size:13px;">🎂 Today — celebrating Taimoor</div></div>`,
+        // 13
+        () => `<h2 class="step-title">Clip 01</h2><div class="media-frame"><video src="video1.mp4" controls playsinline preload="metadata"></video></div><p class="step-sub">A moving little frame kept just for you.</p>`,
+        // 14
+        () => `<h2 class="step-title">Madina's Voice Note</h2><p class="step-sub">Tap play—your main song pauses softly and resumes when it ends.</p><div class="chip-box" style="margin-bottom:12px;">🎙️ Personal birthday note for Taimoor</div><button class="btn-primary" id="playVoiceBtn" type="button">▶ Play Voice Note</button>`,
+        // 15
+        () => `<h2 class="step-title">Clip 02</h2><div class="media-frame"><video src="video2.mp4" controls playsinline preload="metadata"></video></div><p class="step-sub">Every second still feels fresh.</p>`,
+        // 16
+        () => {
+          const cur = letters[letterIdx];
+          return `<h2 class="step-title">A Letter From My Heart ✉</h2><div class="letter-paper"><div class="letter-head"><span>${cur.label}</span><span class="letter-tag">${cur.tag}</span></div><div class="letter-body">${cur.text}</div></div><div class="memory-grid" style="margin-top:10px;">${letters.map((l, i) => `<button class="${i === letterIdx ? 'btn-primary' : 'btn-secondary'}" data-ltab="${i}" type="button" style="padding:9px 10px;font-size:12px;">${l.label}</button>`).join('')}</div>`;
+        },
+        // 17
+        () => `<h2 class="step-title">Clip 03</h2><div class="media-frame"><video src="video3.mp4" controls playsinline preload="metadata"></video></div><p class="step-sub">The final moving memory before the little wishes.</p>`,
+        // 18
+        () => `<h2 class="step-title">3 Reasons ♥</h2><div class="stack-gap"><div class="chip-box" style="padding:12px;font-size:13.5px;">1. Your sincerity never feels loud or forced.</div><div class="chip-box" style="padding:12px;font-size:13.5px;">2. Your presence makes ordinary days feel safe.</div><div class="chip-box" style="padding:12px;font-size:13.5px;">3. You stay steady even when life gets noisy.</div></div>`,
+        // 19
+        () => {
+          const cur = openWhen[openTab];
+          return `<h2 class="step-title">Open When</h2><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px;">${openWhen.map((o, i) => `<button class="${i === openTab ? 'btn-primary' : 'btn-secondary'}" data-otab="${i}" type="button" style="padding:8px 6px;font-size:11.5px;">${o.title.split(' ')[1]}</button>`).join('')}</div><div class="chip-box"><div style="font-weight:700;color:#fde68a;margin-bottom:6px;">${cur.title}</div><div>${cur.body}</div></div>`;
+        },
+        // 20
+        () => {
+          const pct = Math.round((quizAns.filter(Boolean).length / 3) * 100);
+          return `<h2 class="step-title">Little Quiz</h2><p class="step-sub">Tap all three truths to fill Taimoor's meter.</p><div class="stack-gap" style="margin-bottom:12px;"><button class="${quizAns[0] ? 'btn-primary' : 'btn-secondary'}" data-q="0" type="button">Birthday boy? Taimoor ✓</button><button class="${quizAns[1] ? 'btn-primary' : 'btn-secondary'}" data-q="1" type="button">Special date? 6 January ✓</button><button class="${quizAns[2] ? 'btn-primary' : 'btn-secondary'}" data-q="2" type="button">Passcode? 23 October ✓</button></div><div style="width:100%;height:12px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#f472b6,#fbbf24);transition:width 0.4s;"></div></div><p class="step-sub" style="margin-top:8px;margin-bottom:0;">Meter: <strong>${pct}%</strong></p>`;
+        },
+        // 21
+        () => `<h2 class="step-title">Little Duas</h2><div class="stack-gap"><div class="chip-box" style="padding:12px;font-size:13.5px;">✦ Health that never wavers.</div><div class="chip-box" style="padding:12px;font-size:13.5px;">♥ Peace that stays in your home.</div><div class="chip-box" style="padding:12px;font-size:13.5px;">✨ Success that feels fulfilling.</div></div>`,
+        // 22
+        () => `<h2 class="step-title">Madina's Promise</h2><p class="step-sub">A quiet vow kept for Taimoor.</p><div class="chip-box">To stay loyal in your busy seasons, gentle in your tired ones, and proud of you always ♥</div>`,
+        // 23
+        () => `<h2 class="step-title">Future Horizon</h2><p class="step-sub">Looking ahead with warmth.</p><div class="chip-box">Peaceful homes, unhurried mornings, shared laughter, and every milestone reached together.</div>`,
+        // 24
+        () => `<h2 class="step-title">Keepsake Recap</h2><div class="memory-grid" style="margin-bottom:10px;"><div class="chip-box" style="padding:10px;font-size:12px;">4 Frames ✓</div><div class="chip-box" style="padding:10px;font-size:12px;">3 Clips ✓</div><div class="chip-box" style="padding:10px;font-size:12px;border-color:rgba(251,191,36,0.75);">6 January ✓</div><div class="chip-box" style="padding:10px;font-size:12px;">Voice Note ✓</div></div><p class="step-sub" style="margin-bottom:0;">Every piece of this vault was made for Taimoor.</p>`,
+        // 25
+        () => `<h2 class="step-title">Tap For a Note</h2><p class="step-sub">Tap below to cycle soft lines for you.</p><div class="chip-box" style="margin-bottom:12px;">${compliments[compIdx]}</div><button class="btn-primary" id="compBtn" type="button">Next Compliment ✦</button>`,
+        // 26
+        () => `<h2 class="step-title">Wish Jar</h2><p class="step-sub">Tap each chit to unseal a birthday wish.</p><div class="stack-gap">${jarNotes.map((txt, i) => `<button class="${jars[i] ? 'btn-primary' : 'btn-secondary'}" data-jar="${i}" type="button" style="border-radius:18px;padding:12px;font-size:13px;white-space:normal;line-height:1.45;">${jars[i] ? txt : `✦ Tap to Open Chit 0${i + 1} ♥`}</button>`).join('')}</div>`,
+        // 27
+        () => `<h2 class="step-title">Birthday Seal</h2><p class="step-sub">Tap to stamp Madina's signature on Taimoor's vault.</p><div class="chip-box" style="margin-bottom:12px;">${sealed ? '✦ Sealed with love &amp; duas for Taimoor ♥ ✦' : '♡ Unsealed — ready for your stamp'}</div><button class="btn-primary" id="sealBtn" type="button">${sealed ? 'Sealed ✓' : 'Stamp Seal ♥'}</button>`,
+        // 28
+        () => `<h2 class="step-title">Outro Voice Logo</h2><p class="step-sub">Tap to play the closing voice logo—song resumes automatically.</p><button class="btn-primary" id="outroBtn" type="button">▶ Play Outro Logo</button>`,
+        // 29
+        () => `<h2 class="step-title">Make a Wish 🎂</h2><p class="step-sub">${candleLit ? 'Tap the candle to blow it out, Taimoor.' : 'Wish sent up into the sky ♥'}</p><div class="chip-box" style="font-size:38px;margin-bottom:12px;">${candleLit ? '🕯️✨' : '🎂🎉'}</div><button class="btn-primary" id="candleBtn" type="button">${candleLit ? 'Blow Candle' : 'Relight Candle'}</button>`,
+        // 30
+        () => `<h2 class="step-title">Happy Birthday, Taimoor ♥</h2><p class="step-sub">With all warmth from Madina—today, on <strong>6 January</strong>, and always.</p><div class="chip-box" style="margin-bottom:12px;">✦ 30 / 30 Complete ✦</div><button class="btn-secondary" id="replayAllBtn" type="button">↺ Back to Step 1</button>`
+      ];
+
+      function setupScratch() {
+        if (scratchCleanup) { scratchCleanup(); scratchCleanup = null; }
+        const canvas = document.getElementById('scratchCanvas');
+        if (!canvas) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = Math.max(240, Math.floor(rect.width));
+        canvas.height = Math.max(150, Math.floor(rect.height));
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        grad.addColorStop(0, '#c084fc'); grad.addColorStop(0.55, '#f472b6'); grad.addColorStop(1, '#fbbf24');
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#220933'; ctx.font = '700 15px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('✦ Scratch Here ♥ ✦', canvas.width / 2, canvas.height / 2 + 5);
+
+        let active = false;
+        const erase = (cx, cy) => {
+          const r = canvas.getBoundingClientRect();
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.beginPath(); ctx.arc(cx - r.left, cy - r.top, 22, 0, Math.PI * 2); ctx.fill();
+        };
+        const onDown = (e) => { active = true; erase(e.clientX, e.clientY); };
+        const onMove = (e) => { if (active) erase(e.clientX, e.clientY); };
+        const onUp = () => { active = false; };
+        canvas.addEventListener('pointerdown', onDown);
+        canvas.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+        scratchCleanup = () => {
+          canvas.removeEventListener('pointerdown', onDown);
+          canvas.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+        };
+      }
+
+      function render() {
+        if (scratchCleanup) { scratchCleanup(); scratchCleanup = null; }
+        stepCard.innerHTML = steps[step]();
+        stepLabel.textContent = `Step ${step + 1} / ${TOTAL}`;
+        progressFill.style.width = `${((step + 1) / TOTAL) * 100}%`;
+
+        const yes1 = document.getElementById('yes1');
+        const no1 = document.getElementById('no1');
+        const introBtn = document.getElementById('introBtn');
+        const swapScratch = document.getElementById('swapScratch');
+        const playVoiceBtn = document.getElementById('playVoiceBtn');
+        const compBtn = document.getElementById('compBtn');
+        const sealBtn = document.getElementById('sealBtn');
+        const outroBtn = document.getElementById('outroBtn');
+        const candleBtn = document.getElementById('candleBtn');
+        const replayAllBtn = document.getElementById('replayAllBtn');
+
+        if (yes1) yes1.onclick = () => { step = 1; render(); };
+        if (no1) no1.onclick = () => { no1.textContent = 'Nice try, Taimoor — tap Yes ♥'; };
+        if (introBtn) introBtn.onclick = () => duckForVoice(introLogo);
+        if (step === 8) setupScratch();
+        if (swapScratch) swapScratch.onclick = () => { scratchIdx = (scratchIdx + 1) % scratchNotes.length; render(); };
+        if (playVoiceBtn) playVoiceBtn.onclick = () => duckForVoice(voiceNote);
+        document.querySelectorAll('[data-ltab]').forEach((b) => { b.onclick = () => { letterIdx = Number(b.dataset.ltab); render(); }; });
+        document.querySelectorAll('[data-otab]').forEach((b) => { b.onclick = () => { openTab = Number(b.dataset.otab); render(); }; });
+        document.querySelectorAll('[data-q]').forEach((b) => { const i = Number(b.dataset.q); b.onclick = () => { quizAns[i] = !quizAns[i]; render(); }; });
+        if (compBtn) compBtn.onclick = () => { compIdx = (compIdx + 1) % compliments.length; render(); };
+        document.querySelectorAll('[data-jar]').forEach((b) => { b.onclick = () => { jars[Number(b.dataset.jar)] = true; render(); }; });
+        if (sealBtn) sealBtn.onclick = () => { sealed = true; render(); };
+        if (outroBtn) outroBtn.onclick = () => duckForVoice(outroLogo);
+        if (candleBtn) candleBtn.onclick = () => { candleLit = !candleLit; render(); };
+        if (replayAllBtn) replayAllBtn.onclick = () => { step = 0; render(); };
+      }
+
+      document.getElementById('backBtn').onclick = () => { if (step > 0) { step--; render(); } };
+      document.getElementById('nextBtn').onclick = () => { if (step < TOTAL - 1) { step++; render(); } };
+      render();
+    })();
+  </script>
+</body>
+</html>
